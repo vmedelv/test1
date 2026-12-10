@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacaciones verano 2027</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Matriz interactiva de vacaciones del equipo para enero a marzo de 2027. Cada fila es una persona y cada columna un día hábil; se pintan o mueven las fechas con el mouse y la cobertura del comité de gestión, las alertas y los totales se recalculan al instante. Parecido a un diagrama de Gantt o planilla de turnos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: encabezado, KPIs, barra de herramientas, matriz con columnas fijas, alertas. */
+:root{
+  --bg:#f3f5f8; --panel:#ffffff; --ink:#1b2430; --muted:#66727f; --line:#dde2e9; --soft:#eef1f5;
+  --accent:#27408b;
+  --com:#d9622b; --jef:#16806a; --doc:#7059c9; --adm:#a07a2a; --pen:#4b79ad;
+  --ok:#1f8f5a; --okbg:#d9f2e4; --warn:#a86a00; --warnbg:#ffe9b8; --bad:#b3261e; --badbg:#fbd3cf;
+  --exc:#f0e9ff;
+  --font:"Public Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12171e; --panel:#1b222c; --ink:#e7ecf2; --muted:#9aa6b4; --line:#2f3947; --soft:#222b37;
+  --accent:#8fa8f0; --com:#f0814a; --jef:#3fb99b; --doc:#9a87ec; --adm:#cfa44f; --pen:#6fa3d8;
+  --ok:#5fd29a; --okbg:#173a2a; --warn:#ffc15a; --warnbg:#4a3710; --bad:#ff8f86; --badbg:#4d1f1c; --exc:#2a2540; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#12171e; --panel:#1b222c; --ink:#e7ecf2; --muted:#9aa6b4; --line:#2f3947; --soft:#222b37;
+  --accent:#8fa8f0; --com:#f0814a; --jef:#3fb99b; --doc:#9a87ec; --adm:#cfa44f; --pen:#6fa3d8;
+  --ok:#5fd29a; --okbg:#173a2a; --warn:#ffc15a; --warnbg:#4a3710; --bad:#ff8f86; --badbg:#4d1f1c; --exc:#2a2540; color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);padding:20px 16px 48px}
+.wrap{max-width:1500px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:24px;line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:70ch}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,select{font:inherit;color:var(--ink)}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#101826}
+button:focus-visible,select:focus-visible,.cell:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;border-left-width:5px}
+.kpi b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:12.5px}
+.kpi.ok{border-left-color:var(--ok)} .kpi.warn{border-left-color:var(--warn)} .kpi.bad{border-left-color:var(--bad)} .kpi.neutral{border-left-color:var(--accent)}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.hint{font-size:12.5px;color:var(--muted)}
+.tools label{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+</style>
+<header class="top">
+  <div>
+    <h1>Vacaciones verano 2027, Sede Constitución</h1>
+    <p class="sub">Propuesta de enero a marzo. Pinta o mueve las fechas de cada persona y mira al tiro cómo queda la cobertura del comité de gestión.</p>
+  </div>
+  <div class="btns">
+    <button class="btn" id="btnReset" type="button">Volver a la propuesta</button>
+    <button class="btn primary" id="btnExport" type="button">Copiar resumen</button>
+  </div>
+</header>
+
+<section class="kpis" id="kpis" aria-label="Resumen"></section>
+
+<div class="tools">
+  <div class="legend" id="legend"></div>
+  <label>Mostrar
+    <select id="filter">
+      <option value="all">Todos</option>
+      <option value="Comité de gestión">Comité de gestión</option>
+      <option value="Jefatura de carrera">Jefaturas de carrera</option>
+      <option value="Docente">Docentes</option>
+      <option value="Administrativo / otros">Administrativos / otros</option>
+      <option value="Por clasificar">Por clasificar</option>
+    </select>
+  </label>
+</div>
+<p class="hint">Clic o arrastre sobre los días para marcar o quitar vacaciones. Doble clic en un día coloca todo el período de esa persona desde ahí. Las flechas corren el período un día hábil. Clic en una fecha del encabezado para ver quién está ese día.</p>
+
+<style>
+.matrix-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0 18px}
+.scroller{overflow:auto;max-height:78vh}
+table.m{border-collapse:separate;border-spacing:0;font-size:12.5px;user-select:none;-webkit-user-select:none}
+table.m th,table.m td{padding:0;height:28px;border-bottom:1px solid var(--line);background:var(--panel)}
+.stick{position:sticky;z-index:3;background:var(--panel)}
+.c1{left:0;width:170px;min-width:170px}
+.c2{left:170px;width:172px;min-width:172px}
+.c3{left:342px;width:62px;min-width:62px;text-align:center}
+.c4{left:404px;width:58px;min-width:58px;text-align:center;border-right:2px solid var(--line)}
+thead th{position:sticky;z-index:4;background:var(--soft);font-weight:600;color:var(--muted)}
+thead tr.r1 th{top:0;height:24px}
+thead tr.r2 th{top:24px;height:24px}
+thead tr.r3 th{top:48px;height:34px;line-height:1.1}
+thead tr.r4 th{top:82px;height:26px}
+thead tr.r5 th{top:108px;height:24px;border-bottom:2px solid var(--line)}
+thead th.lab{text-align:left;padding:0 10px;color:var(--ink)}
+thead th.lab small{color:var(--muted);font-weight:400}
+thead th.stick{z-index:6}
+th.mon{font-size:12px;text-align:center;border-left:1px solid var(--line)}
+th.mon.exc{background:var(--exc);color:var(--ink)}
+th.wk{font-size:11.5px;text-align:center;border-left:1px solid var(--line);font-weight:500}
+th.dy{width:26px;min-width:26px;text-align:center;font-size:11px;cursor:pointer;font-variant-numeric:tabular-nums}
+th.dy b{display:block;font-size:12px;color:var(--ink)}
+th.dy.wkstart{border-left:1px solid var(--line)}
+th.dy.exc{background:var(--exc)}
+th.dy.sel,td.cell.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+th.dy:hover{color:var(--ink)}
+td.name{padding:0 8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.name small{display:block;font-weight:400;color:var(--muted);font-size:10.5px;line-height:1}
+td.name.com{font-weight:700}
+.gsel{width:166px;font-size:12px;padding:2px 4px;margin:0 3px;border:1px solid transparent;background:transparent}
+.gsel:hover{border-color:var(--line)}
+.cnt{font-variant-numeric:tabular-nums;font-weight:700;font-size:12px;border-radius:10px;padding:1px 7px;display:inline-block}
+.cnt.okc{background:var(--okbg);color:var(--ok)} .cnt.over{background:var(--badbg);color:var(--bad)} .cnt.under{background:var(--warnbg);color:var(--warn)}
+.arr{border:0;background:transparent;cursor:pointer;padding:2px 5px;border-radius:5px;font-size:13px;color:var(--muted)}
+.arr:hover:not(:disabled){background:var(--soft);color:var(--ink)} .arr:disabled{opacity:.25;cursor:default}
+td.cell{width:26px;min-width:26px;text-align:center;cursor:crosshair;font-size:11px;font-weight:700;color:#fff;border-left:1px solid transparent}
+td.cell.wkstart{border-left:1px solid var(--line)}
+td.cell.exc{background:var(--exc)}
+td.cell.on.g-com{background:var(--com)} td.cell.on.g-jef{background:var(--jef)} td.cell.on.g-doc{background:var(--doc)} td.cell.on.g-adm{background:var(--adm)} td.cell.on.g-pen{background:var(--pen)}
+td.cell:not(.on):hover{background:var(--soft)}
+tr.sep td{border-bottom:2px solid var(--line)}
+tr.covh td{background:var(--accent);color:#fff;font-weight:700;padding:0 10px;height:26px}
+:root[data-theme="dark"] tr.covh td{color:#101826}
+tr.cov td.lab{padding:0 10px;font-weight:600;white-space:nowrap}
+tr.cov td.lab,tr.covh td.stick{z-index:2}
+tr.cov td.lab small{color:var(--muted);font-weight:400}
+th.v,td.v{text-align:center;font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:600;border-left:1px solid transparent}
+th.v.wkstart,td.v.wkstart{border-left:1px solid var(--line)}
+table.m .v.s2{background:var(--okbg);color:var(--ok)} table.m .v.s1{background:var(--warnbg);color:var(--warn)} table.m .v.s0{background:var(--badbg);color:var(--bad)}
+thead th.v{background:var(--panel);color:var(--ink);font-size:12px}
+thead th.v.who{font-size:10.5px;color:var(--muted);font-weight:600}
+
+table.m tbody td{height:32px}
+.c4{width:84px;min-width:84px}
+td.name{cursor:pointer}
+td.name:hover{color:var(--accent)}
+td.name small{overflow:hidden;text-overflow:ellipsis}
+tr.row.editing td.stick{background:var(--exc)}
+.arr.edit{color:var(--accent)}
+@media (min-width:1180px){body.ed-open .wrap{margin-right:372px}}
+</style>
+<div class="matrix-card"><div class="scroller" id="scroller"><table class="m" id="tbl"></table></div></div>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font-size:15px;margin:0 0 10px}
+.alerts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.alerts li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--soft);border-left:4px solid var(--line)}
+.alerts li.bad{border-left-color:var(--bad)} .alerts li.warn{border-left-color:var(--warn)} .alerts li.ok{border-left-color:var(--ok)}
+.alerts li b{font-weight:700}
+.daylist{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.daylist h3{font-size:12.5px;margin:0 0 6px;color:var(--muted);font-weight:600}
+.daylist ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+.daylist li{display:flex;align-items:center;gap:6px}
+.daylist li i{width:9px;height:9px;border-radius:2px;flex:none}
+.pill{font-size:11px;padding:1px 7px;border-radius:10px;font-weight:700}
+#exportBox{display:none;margin-top:14px}
+#exportBox textarea{width:100%;height:220px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+@media (max-width:560px){.daylist{grid-template-columns:1fr}}
+
+.ed{position:fixed;top:0;right:0;bottom:0;width:min(372px,100vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(10,20,40,.18);z-index:50;display:flex;flex-direction:column}
+.ed[hidden]{display:none}
+.ed-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}
+.ed-h h2{margin:2px 0 0;font-size:19px;line-height:1.2}
+.ed-h small{color:var(--muted);font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.ed-h small i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.ed-b{padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted);font-weight:600}
+.f select,.f input,.blk input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.f select:focus-visible,.f input:focus-visible,.blk input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.step{display:flex;gap:6px;align-items:stretch}
+.step input{width:76px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.step button{width:36px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-size:17px;cursor:pointer}
+.step button:hover{border-color:var(--accent)}
+.f .hintline{font-weight:400;font-size:12px}
+.blocks{display:flex;flex-direction:column;gap:10px}
+.blocks h3{margin:0;font-size:12.5px;color:var(--muted);font-weight:600}
+.blk{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.blk label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);font-weight:600;min-width:0}
+.blk input{width:100%;min-width:0;padding:6px 7px;font-size:13px}
+.blk .x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;padding:6px 8px;border-radius:6px}
+.blk .x:hover{background:var(--badbg);color:var(--bad)}
+.blk .meta{grid-column:1 / -1;font-size:12px;color:var(--muted)}
+.blk.bad{border-color:var(--bad)} .blk.bad .meta{color:var(--bad)}
+.sumbox{padding:12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--line);font-size:13px}
+.sumbox.okc{border-left-color:var(--ok)} .sumbox.under{border-left-color:var(--warn)} .sumbox.over{border-left-color:var(--bad)}
+.sumbox b{font-variant-numeric:tabular-nums}
+.ed-act{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<div class="grid2">
+  <section class="card"><h2>Alertas</h2><ul class="alerts" id="alerts"></ul></section>
+  <section class="card"><h2 id="dayTitle">Detalle del día</h2><div id="dayBody"></div></section>
+</div>
+<div class="card" id="exportBox"><h2>Resumen para copiar</h2><textarea id="exportText" readonly></textarea><p class="hint" id="exportMsg"></p></div>
+</div>
+
+<aside id="ed" class="ed" hidden aria-label="Editar vacaciones">
+  <div class="ed-h"><div><small id="edGrp"></small><h2 id="edName"></h2></div><button class="btn" id="edClose" type="button">Listo</button></div>
+  <div class="ed-b">
+    <label class="f"><span>Grupo</span><select id="edGroup"></select></label>
+    <div class="f"><span>Días hábiles a tomar</span>
+      <div class="step"><button type="button" id="qm" aria-label="Un día menos">−</button><input id="edQuota" type="number" min="0" max="60" step="1" aria-label="Días hábiles a tomar"><button type="button" id="qp" aria-label="Un día más">+</button></div>
+      <span class="hintline" id="edSaldo"></span></div>
+    <div class="blocks"><h3>Períodos de vacaciones</h3><div id="edBlocks" class="blocks"></div>
+      <button class="btn" id="edAdd" type="button">+ Agregar período</button></div>
+    <div class="sumbox" id="edSum"></div>
+    <div class="ed-act"><button class="btn" id="edFit" type="button">Ajustar al cupo</button><button class="btn" id="edClear" type="button">Quitar todas las fechas</button></div>
+    <p class="hint">Los cambios se ven al tiro en la matriz. Los fines de semana se saltan solos.</p>
+  </div>
+</aside>
+<script>
+const DATA = {"cal": ["2027-01-18", "2027-01-19", "2027-01-20", "2027-01-21", "2027-01-22", "2027-01-25", "2027-01-26", "2027-01-27", "2027-01-28", "2027-01-29", "2027-02-01", "2027-02-02", "2027-02-03", "2027-02-04", "2027-02-05", "2027-02-08", "2027-02-09", "2027-02-10", "2027-02-11", "2027-02-12", "2027-02-15", "2027-02-16", "2027-02-17", "2027-02-18", "2027-02-19", "2027-02-22", "2027-02-23", "2027-02-24", "2027-02-25", "2027-02-26", "2027-03-01", "2027-03-02", "2027-03-03", "2027-03-04", "2027-03-05"], "persons": [{"id": 0, "name": "Víctor Medel", "full": "Medel Vergara Victor", "group": "Comité de gestión", "quota": 15, "total": 18.47, "note": "", "days": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]}, {"id": 1, "name": "Héctor Gómez", "full": "Gomez Perez Hector", "group": "Comité de gestión", "quota": 13, "total": 13.99, "note": "", "days": [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]}, {"id": 2, "name": "Juan Hormazábal", "full": "Hormazabal Hernandez Juan", "group": "Comité de gestión", "quota": 9, "total": 9.88, "note": "", "days": [10, 11, 12, 13, 14, 15, 16, 17, 18]}, {"id": 3, "name": "Francisca Miño", "full": "Miño Mendez Francisca", "group": "Comité de gestión", "quota": 12, "total": 12.5, "note": "2 contratos, mismas fechas", "days": [10, 11, 12, 13, 14, 15, 16, 25, 26, 27, 28, 29]}, {"id": 4, "name": "Camila Chamorro", "full": "Chamorro Rojas Camila", "group": "Jefatura de carrera", "quota": 12, "total": 12.5, "note": "", "days": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}, {"id": 5, "name": "Nicole Alarcón", "full": "Alarcon Crespo Nicole", "group": "Jefatura de carrera", "quota": 12, "total": 12.5, "note": "", "days": [14, 15, 16, 17, 22, 23, 24, 25, 26, 27, 28, 29]}, {"id": 6, "name": "Paulina Toledo", "full": "Toledo Gutierrez Paulina", "group": "Jefatura de carrera", "quota": 12, "total": 12.5, "note": "", "days": [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]}, {"id": 7, "name": "Vianca Gaete", "full": "Gaete Chamorro Vianca", "group": "Jefatura de carrera", "quota": 12, "total": 12.5, "note": "", "days": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]}, {"id": 8, "name": "Roque Andrades", "full": "Andrades Farias Roque", "group": "Por clasificar", "quota": 12, "total": 12.5, "note": "", "days": [10, 11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24]}, {"id": 9, "name": "Christel Avila", "full": "Avila Castro Christel", "group": "Por clasificar", "quota": 12, "total": 12.5, "note": "", "days": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]}, {"id": 10, "name": "Allison Barros", "full": "Barros Carrasco Allison", "group": "Por clasificar", "quota": 10, "total": 10.44, "note": "", "days": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]}, {"id": 11, "name": "Oscar Castro", "full": "Castro Marin Oscar", "group": "Por clasificar", "quota": 12, "total": 12.5, "note": "", "days": [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]}, {"id": 12, "name": "Luis Correa", "full": "Correa Palma Luis", "group": "Por clasificar", "quota": 12, "total": 12.5, "note": "", "days": [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]}, {"id": 13, "name": "Hans Espinoza", "full": "Espinoza Espinoza Hans", "group": "Por clasificar", "quota": 5, "total": 5, "note": "", "days": [25, 26, 27, 28, 29]}, {"id": 14, "name": "Anita Gajardo", "full": "Gajardo Caceres Anita", "group": "Por clasificar", "quota": 10, "total": 10.44, "note": "", "days": [20, 21, 22, 23, 24, 25, 26, 27, 28, 29]}, {"id": 15, "name": "Sandra Gomez", "full": "Gomez Sanchez Sandra", "group": "Por clasificar", "quota": 6, "total": 6.17, "note": "", "days": [22, 23, 24, 25, 26, 27]}, {"id": 16, "name": "Hilsson Gonzalez", "full": "Gonzalez Valenzuela Hilsson", "group": "Por clasificar", "quota": 12, "total": 12.5, "note": "", "days": [10, 11, 12, 13, 22, 23, 24, 25, 26, 27, 28, 29]}, {"id": 17, "name": "Ignacio Gonzalez", "full": "Gonzalez Valenzuela Ignacio", "group": "Por clasificar", "quota": 2, "total": 2.34, "note": "", "days": [28, 29]}, {"id": 18, "name": "Michel Hernandez", "full": "Hernandez Marchant Michel", "group": "Por clasificar", "quota": 6, "total": 6.73, "note": "", "days": [10, 11, 12, 13, 14, 15]}, {"id": 19, "name": "Nicol Leal", "full": "Leal Machuca Nicol", "group": "Por clasificar", "quota": 7, "total": 7.5, "note": "", "days": [10, 11, 12, 13, 14, 15, 16]}, {"id": 20, "name": "Catalina Lizana", "full": "Lizana Mondaca Catalina", "group": "Por clasificar", "quota": 6, "total": 6.17, "note": "", "days": [24, 25, 26, 27, 28, 29]}, {"id": 21, "name": "Paola Mora", "full": "Mora Gonzalez Paola", "group": "Por clasificar", "quota": 1, "total": 1.73, "note": "", "days": [28]}, {"id": 22, "name": "Rut Muena", "full": "Muena Vilches Rut", "group": "Por clasificar", "quota": 18, "total": 18.19, "note": "", "days": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]}, {"id": 23, "name": "Paola Muñoz", "full": "Muñoz Alvarado Paola", "group": "Por clasificar", "quota": 1, "total": 1.9, "note": "", "days": [29]}, {"id": 24, "name": "Rodrigo Muñoz", "full": "Muñoz Arriagada Rodrigo", "group": "Por clasificar", "quota": 10, "total": 10.36, "note": "", "days": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]}, {"id": 25, "name": "Javiera Neira", "full": "Neira Alburquenque Javiera", "group": "Por clasificar", "quota": 8, "total": 8.47, "note": "", "days": [10, 11, 12, 13, 14, 15, 16, 17]}, {"id": 26, "name": "Manuel Opazo", "full": "Opazo Villena Manuel", "group": "Por clasificar", "quota": 12, "total": 12.5, "note": "", "days": [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]}, {"id": 27, "name": "Fabian Orellana", "full": "Orellana Garcia Fabian", "group": "Por clasificar", "quota": 11, "total": 11.61, "note": "", "days": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]}, {"id": 28, "name": "Javiera Ortiz", "full": "Ortiz Valenzuela Javiera", "group": "Por clasificar", "quota": 11, "total": 11.73, "note": "", "days": [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]}, {"id": 29, "name": "Mauricio Rojas", "full": "Rojas Faundez Mauricio", "group": "Por clasificar", "quota": 12, "total": 12.5, "note": "", "days": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]}, {"id": 30, "name": "Benjamin Ruiz", "full": "Ruiz Garrido Benjamin", "group": "Por clasificar", "quota": 11, "total": 11.61, "note": "", "days": [10, 11, 12, 13, 14, 15, 16, 17, 18, 28, 29]}, {"id": 31, "name": "Juan Ruminot", "full": "Ruminot Araya Juan", "group": "Por clasificar", "quota": 12, "total": 12.5, "note": "", "days": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]}, {"id": 32, "name": "Narciso Sepulveda", "full": "Sepulveda Diaz Narciso", "group": "Por clasificar", "quota": 5, "total": 5, "note": "", "days": [29, 30, 31, 32, 33]}, {"id": 33, "name": "Diego Valdes", "full": "Valdes Retamal Diego", "group": "Por clasificar", "quota": 11, "total": 11.9, "note": "", "days": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]}, {"id": 34, "name": "Claudia Vega", "full": "Vega Tejo Claudia", "group": "Por clasificar", "quota": 6, "total": 6.17, "note": "", "days": [24, 25, 26, 27, 28, 29]}]};
+const MES=['ene','feb','mar'], DIA=['dom','lun','mar','mié','jue','vie','sáb'];
+const GROUPS=[
+ {name:'Comité de gestión',key:'com',label:'Comité de gestión'},
+ {name:'Jefatura de carrera',key:'jef',label:'Jefaturas de carrera'},
+ {name:'Docente',key:'doc',label:'Docentes'},
+ {name:'Administrativo / otros',key:'adm',label:'Administrativos / otros'},
+ {name:'Por clasificar',key:'pen',label:'Por clasificar'}];
+const gkey=n=>(GROUPS.find(g=>g.name===n)||GROUPS[4]).key;
+const cal=DATA.cal.map(s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)});
+const N=cal.length;
+const FEB0=cal.findIndex(d=>d.getMonth()===1), FEB1=N-1-[...cal].reverse().findIndex(d=>d.getMonth()===1);
+const isExc=i=>i<FEB0||i>FEB1;
+const fmt=i=>cal[i].getDate()+' '+MES[cal[i].getMonth()-0>2?2:cal[i].getMonth()];
+const fmtW=i=>DIA[cal[i].getDay()]+' '+fmt(i);
+const initial=()=>DATA.persons.map(p=>({...p,days:new Set(p.days)}));
+let P=initial();
+const KEY='vac2027-v1';
+try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if(Array.isArray(o)&&o.length===P.length){P=P.map((p,i)=>({...p,group:o[i].group||p.group,quota:Number.isInteger(o[i].quota)?o[i].quota:p.quota,days:new Set((o[i].days||[]).filter(x=>x>=0&&x<N))}))}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P.map(p=>({group:p.group,quota:p.quota,days:[...p.days]}))))}catch(e){}};
+let selDay=FEB0, filter='all';
+
+const tbl=document.getElementById('tbl');
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+
+function build(){
+  tbl.innerHTML='';
+  const thead=el('thead');
+  // fila meses
+  let r1=el('tr','r1'); let r2=el('tr','r2'); let r3=el('tr','r3');
+  const s1=el('th','stick c1','Persona'); s1.rowSpan=3; r1.append(s1);
+  const s2=el('th','stick c2','Grupo'); s2.rowSpan=3; r1.append(s2);
+  const s3=el('th','stick c3','Días'); s3.rowSpan=3; r1.append(s3);
+  const s4=el('th','stick c4','Mover'); s4.rowSpan=3; r1.append(s4);
+  let i=0;
+  while(i<N){const m=cal[i].getMonth();let j=i;while(j<N&&cal[j].getMonth()===m)j++;
+    const exc=m!==1;const th=el('th','mon'+(exc?' exc':''),['Enero','Febrero','Marzo'][m]+(exc?' · excepción':''));th.colSpan=j-i;r1.append(th);i=j}
+  for(let w=0;w<N/5;w++){const th=el('th','wk','Sem. '+fmt(w*5));th.colSpan=5;r2.append(th)}
+  for(let k=0;k<N;k++){const th=el('th','dy'+(k%5===0?' wkstart':'')+(isExc(k)?' exc':''),`${'LMMJV'[cal[k].getDay()-1]}<b>${cal[k].getDate()}</b>`);th.dataset.d=k;th.title=fmtW(k);r3.append(th)}
+  thead.append(r1,r2,r3);tbl.append(thead);
+  const tb=el('tbody');tb.id='tb';
+  P.forEach((p,pi)=>{
+    const tr=el('tr','row');tr.dataset.p=pi;
+    const nm=el('td','stick c1 name');nm.title='Editar fechas de '+p.name;
+    const sg=el('td','stick c2');const sel=el('select','gsel');sel.id='g'+pi;sel.setAttribute('aria-label','Grupo de '+p.name);
+    GROUPS.forEach(g=>{const o=el('option',null,g.label);o.value=g.name;sel.append(o)});sel.value=p.group;sg.append(sel);
+    const ct=el('td','stick c3');ct.id='c'+pi;
+    const mv=el('td','stick c4');mv.innerHTML=`<button class="arr edit" data-ed="${pi}" title="Editar fechas y días" aria-label="Editar ${p.name}" type="button">✎</button><button class="arr" data-sh="-1" data-p="${pi}" title="Un día hábil antes" type="button">◀</button><button class="arr" data-sh="1" data-p="${pi}" title="Un día hábil después" type="button">▶</button>`;
+    tr.append(nm,sg,ct,mv);
+    for(let k=0;k<N;k++){const td=el('td','cell'+(k%5===0?' wkstart':'')+(isExc(k)?' exc':''));td.dataset.p=pi;td.dataset.d=k;tr.append(td)}
+    tb.append(tr);
+  });
+  // cobertura del comité (fija arriba) y por grupo (abajo)
+  [['pres','Comité en sede','de quienes figuran en comité','r4'],['who','A cargo de la sede','orden de jerarquía','r5']].forEach(([id,lab,sm,cl])=>{
+    const tr=el('tr',cl);tr.id='cov-'+id;
+    const l=el('th','stick lab',`${lab} <small>${sm}</small>`);l.colSpan=4;l.style.left=0;l.style.zIndex=6;l.style.background='var(--panel)';tr.append(l);
+    for(let k=0;k<N;k++){const th=el('th','v'+(k%5===0?' wkstart':'')+(id==='who'?' who':''));th.dataset.d=k;tr.append(th)}
+    thead.append(tr);
+  });
+  const hd=el('tr','covh');const hc=el('td',null,'AUSENTES POR GRUPO');hc.colSpan=4+N;hc.className='stick';hc.style.left=0;hd.append(hc);tb.append(hd);
+  [...GROUPS.map(g=>['g-'+g.key,'Ausentes: '+g.label]),['tot','Total ausentes']].forEach(([id,lab])=>{
+    const tr=el('tr','cov');tr.id='cov-'+id;
+    const l=el('td','stick lab',lab);l.colSpan=4;l.style.left=0;l.style.background='var(--panel)';
+    tr.append(l);
+    for(let k=0;k<N;k++){const td=el('td','v'+(k%5===0?' wkstart':''));td.dataset.d=k;tr.append(td)}
+    tb.append(tr);
+  });
+  tbl.append(tb);
+}
+
+function comList(){return P.filter(p=>p.group==='Comité de gestión')}
+function runs(set){const a=[...set].sort((x,y)=>x-y);const out=[];for(const d of a){if(out.length&&d===out[out.length-1][1]+1)out[out.length-1][1]=d;else out.push([d,d])}return out}
+const rng=([a,b])=>a===b?fmt(a):fmt(a)+' al '+fmt(b);
+
+function update(){
+  const com=comList();
+  const cells=document.querySelectorAll('td.cell');
+  cells.forEach(td=>{const p=P[td.dataset.p],d=+td.dataset.d;const on=p.days.has(d);
+    td.className='cell'+(td.classList.contains('wkstart')?' wkstart':'')+(isExc(d)?' exc':'')+(on?' on g-'+gkey(p.group):'')+(d===selDay?' sel':'');
+    td.textContent=on?'V':'';});
+  document.querySelectorAll('th.dy').forEach(th=>th.classList.toggle('sel',+th.dataset.d===selDay));
+  // contadores + filtro + flechas
+  P.forEach((p,pi)=>{
+    const c=document.getElementById('c'+pi);const n=p.days.size;
+    const cls=n===p.quota?'okc':n>p.quota?'over':'under';
+    c.innerHTML=`<span class="cnt ${cls}" title="Días planificados / días a tomar. Saldo total: ${p.total}">${n}/${p.quota}</span>`;
+    const row=tbl.querySelector(`tr.row[data-p="${pi}"]`);
+    row.style.display=(filter==='all'||p.group===filter)?'':'none';
+    const nc=row.querySelector('td.name');nc.classList.toggle('com',p.group==='Comité de gestión');
+    const rt=[...runs(p.days)].map(rng).join(' · ');
+    nc.innerHTML=`${p.name}<small>${rt||'sin fechas'}${p.note?' · '+p.note:''}</small>`;
+    row.classList.toggle('editing',pi===edI);
+    const mn=n?Math.min(...p.days):0,mx=n?Math.max(...p.days):0;
+    row.querySelector('[data-sh="-1"]').disabled=!n||mn<=0;
+    row.querySelector('[data-sh="1"]').disabled=!n||mx>=N-1;
+    document.getElementById('g'+pi).value=p.group;
+  });
+  // cobertura
+  const cov=id=>document.querySelectorAll(`#cov-${id} .v`);
+  const presArr=[],whoArr=[],totArr=[];
+  for(let d=0;d<N;d++){
+    const away=com.filter(p=>p.days.has(d)).length;presArr.push(com.length?com.length-away:null);
+    const first=com.find(p=>!p.days.has(d));whoArr.push(com.length?(first?first.name.split(' ')[0].slice(0,3):'—'):'');
+    totArr.push(P.filter(p=>p.days.has(d)).length);
+  }
+  cov('pres').forEach((td,d)=>{const v=presArr[d];td.textContent=v==null?'':v;td.classList.remove('s0','s1','s2');if(v!=null)td.classList.add(v>=2?'s2':v===1?'s1':'s0')});
+  cov('who').forEach((td,d)=>{td.textContent=whoArr[d];td.title=whoArr[d]});
+  GROUPS.forEach(g=>cov('g-'+g.key).forEach((td,d)=>{const n=P.filter(p=>p.group===g.name&&p.days.has(d)).length;td.textContent=n||''}));
+  cov('tot').forEach((td,d)=>{td.textContent=totArr[d]});
+  kpis(presArr,totArr,com);alerts(presArr,com);dayPanel();save();
+  if(edI!==null){if(!fromEd){eb=runsToEb(P[edI]);renderBlocks()}renderEdHead()}
+}
+
+function kpis(pres,tot,com){
+  const none=pres.reduce((a,v,d)=>a+(v===0&&d>=0?1:0),0);
+  const one=pres.reduce((a,v)=>a+(v===1?1:0),0);
+  const mx=Math.max(...tot);const mxd=tot.indexOf(mx);
+  const bad=P.filter(p=>p.days.size!==p.quota).length;
+  const k=document.getElementById('kpis');
+  k.innerHTML=`
+   <div class="kpi ${none?'bad':'ok'}"><b>${none}</b><span>días sin nadie del comité en sede</span></div>
+   <div class="kpi ${one?'warn':'ok'}"><b>${one}</b><span>días con solo 1 del comité en sede</span></div>
+   <div class="kpi neutral"><b>${mx} de ${P.length}</b><span>máximo de personas ausentes a la vez (${fmt(mxd)})</span></div>
+   <div class="kpi ${bad?'warn':'ok'}"><b>${bad}</b><span>personas con días distintos a los que les corresponden</span></div>`;
+}
+
+function alerts(pres,com){
+  const ul=document.getElementById('alerts');const items=[];
+  const spans=(pred)=>{const s=new Set();for(let d=0;d<N;d++)if(pred(d))s.add(d);return runs(s).map(rng).join(', ')};
+  if(!com.length)items.push(['warn','Ningún integrante está en el grupo <b>Comité de gestión</b>, así que no se calcula su cobertura.']);
+  else{
+    const z=spans(d=>pres[d]===0);if(z)items.push(['bad',`<span><b>Sin cobertura:</b> nadie del comité en sede ${z}.</span>`]);
+    const o=spans(d=>pres[d]===1);if(o)items.push(['warn',`<span><b>Solo 1 en sede:</b> ${o}.</span>`]);
+    if(!z&&!o)items.push(['ok','<span>Siempre hay 2 o más del comité en sede.</span>']);
+    com.forEach(p=>{const out=[...p.days].filter(isExc);if(out.length)items.push(['warn',`<span><b>${p.name}</b> tiene ${out.length} día(s) fuera de febrero. El comité debía quedar dentro de febrero.</span>`])});
+  }
+  const jf=P.filter(p=>p.group==='Jefatura de carrera');
+  if(jf.length>2){const t=spans(d=>jf.filter(p=>p.days.has(d)).length>2);if(t)items.push(['warn',`<span><b>Más de 2 jefaturas de carrera ausentes</b> a la vez: ${t}.</span>`])}
+  const nc=P.filter(p=>p.group!=='Comité de gestión');
+  const jan=nc.filter(p=>[...p.days].some(d=>d<FEB0)), mar=nc.filter(p=>[...p.days].some(d=>d>FEB1));
+  if(jan.length>1)items.push(['warn',`<span><b>${jan.length} personas en enero</b> (${jan.map(p=>p.name).join(', ')}). La idea era una sola.</span>`]);
+  if(mar.length>1)items.push(['warn',`<span><b>${mar.length} personas en marzo</b> (${mar.map(p=>p.name).join(', ')}). La idea era una sola.</span>`]);
+  P.forEach(p=>{if(p.days.size!==p.quota){const df=p.days.size-p.quota;items.push(['warn',`<span><b>${p.name}</b>: ${p.days.size} de ${p.quota} días (${df>0?'sobran '+df:'faltan '+(-df)}).</span>`])}});
+  P.forEach(p=>{if(p.group==='Por clasificar')return});
+  const pc=P.filter(p=>p.group==='Por clasificar').length;
+  if(pc)items.push(['warn',`<span>${pc} personas siguen como <b>Por clasificar</b>. Asígnales grupo para ver su cobertura por separado.</span>`]);
+  ul.innerHTML=items.map(([c,h])=>`<li class="${c}">${h}</li>`).join('');
+}
+
+function dayPanel(){
+  const d=selDay;document.getElementById('dayTitle').textContent='Detalle del día · '+fmtW(d);
+  const away=P.filter(p=>p.days.has(d)),here=P.filter(p=>!p.days.has(d));
+  const li=p=>`<li><i style="background:var(--${gkey(p.group)})"></i>${p.name}</li>`;
+  document.getElementById('dayBody').innerHTML=`<div class="daylist"><div><h3>De vacaciones (${away.length})</h3><ul>${away.map(li).join('')||'<li>Nadie</li>'}</ul></div><div><h3>En sede (${here.length})</h3><ul>${here.map(li).join('')}</ul></div></div>`;
+}
+
+// legend
+document.getElementById('legend').innerHTML=GROUPS.map(g=>`<span><i style="background:var(--${g.key})"></i>${g.label}</span>`).join('')+`<span><i style="background:var(--exc);border:1px solid var(--line)"></i>Fuera de febrero (excepción)</span>`;
+
+// interacción
+let paint=null,down=false;
+function setCell(td){const p=P[td.dataset.p],d=+td.dataset.d;if(paint)p.days.add(d);else p.days.delete(d)}
+tbl.addEventListener('pointerdown',e=>{
+  const td=e.target.closest('td.cell');if(!td)return;e.preventDefault();
+  const p=P[td.dataset.p],d=+td.dataset.d;paint=!p.days.has(d);down=true;setCell(td);update()});
+tbl.addEventListener('pointermove',e=>{
+  if(!down)return;const t=document.elementFromPoint(e.clientX,e.clientY);const td=t&&t.closest&&t.closest('td.cell');
+  if(td&&tbl.contains(td)){const p=P[td.dataset.p],d=+td.dataset.d;if(p.days.has(d)!==paint){setCell(td);update()}}});
+window.addEventListener('pointerup',()=>{down=false});
+tbl.addEventListener('dblclick',e=>{
+  const td=e.target.closest('td.cell');if(!td)return;const p=P[td.dataset.p];let d=+td.dataset.d;
+  p.days=new Set();for(let k=d;k<N&&p.days.size<p.quota;k++)p.days.add(k);update()});
+tbl.addEventListener('click',e=>{
+  const th=e.target.closest('th.dy');if(th){selDay=+th.dataset.d;update();return}
+  const b=e.target.closest('button.arr[data-sh]');if(b){const p=P[b.dataset.p],s=+b.dataset.sh;p.days=new Set([...p.days].map(d=>d+s));update();return}
+  const td=e.target.closest('td.cell');if(td){selDay=+td.dataset.d;}});
+tbl.addEventListener('change',e=>{
+  if(e.target.classList.contains('gsel')){const pi=+e.target.id.slice(1);P[pi].group=e.target.value;update()}});
+document.getElementById('filter').addEventListener('change',e=>{filter=e.target.value;update()});
+document.getElementById('btnReset').addEventListener('click',()=>{P=initial();selDay=FEB0;update()});
+document.getElementById('btnExport').addEventListener('click',()=>{
+  const lines=['Vacaciones verano 2027, Sede Constitución',''];
+  const order=[...P].sort((a,b)=>GROUPS.findIndex(g=>g.name===a.group)-GROUPS.findIndex(g=>g.name===b.group));
+  let cur='';order.forEach(p=>{if(p.group!==cur){cur=p.group;lines.push('['+cur+']')}
+    const r=runs(p.days);const first=r.length?Math.min(...p.days):null;const last=r.length?Math.max(...p.days):null;
+    lines.push(`${p.name}: ${r.length?r.map(x=>fmt(x[0])+(x[0]!==x[1]?' al '+fmt(x[1]):'')).join(' y '):'sin fechas'} (${p.days.size} de ${p.quota} días)`+(last!=null&&last<N-1?`, vuelve el ${fmtW(last+1)}`:''))});
+  const txt=lines.join('\n');const box=document.getElementById('exportBox');box.style.display='block';
+  const ta=document.getElementById('exportText');ta.value=txt;ta.focus();ta.select();
+  const msg=document.getElementById('exportMsg');
+  try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent='Copiado al portapapeles.'},()=>{msg.textContent='Selecciona el texto y cópialo con Ctrl+C.'})}catch(err){msg.textContent='Selecciona el texto y cópialo con Ctrl+C.'}
+});
+
+// ---------- editor
+const ed=document.getElementById('ed');
+let edI=null, eb=[], fromEd=false;
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ISO=cal.map(iso);
+const idxStart=s=>ISO.findIndex(x=>x>=s);
+const idxEnd=s=>{let r=-1;ISO.forEach((x,i)=>{if(x<=s)r=i});return r};
+const runsToEb=p=>runs(p.days).map(([a,b])=>({s:ISO[a],e:ISO[b]}));
+const span=b=>{if(!b.s||!b.e)return null;const a=idxStart(b.s),z=idxEnd(b.e);return(a<0||z<0||z<a)?null:[a,z]};
+function ebToDays(){const set=new Set();eb.forEach(b=>{const s=span(b);if(s)for(let k=s[0];k<=s[1];k++)set.add(k)});return set}
+function applyEb(){fromEd=true;P[edI].days=ebToDays();update();fromEd=false}
+document.getElementById('edGroup').innerHTML=GROUPS.map(g=>`<option value="${g.name}">${g.label}</option>`).join('');
+function renderEdHead(){
+  const p=P[edI];const g=GROUPS.find(x=>x.name===p.group)||GROUPS[4];
+  document.getElementById('edName').textContent=p.name;
+  document.getElementById('edGrp').innerHTML=`<i style="background:var(--${g.key})"></i>${g.label}`;
+  document.getElementById('edGroup').value=p.group;
+  const q=document.getElementById('edQuota');if(document.activeElement!==q)q.value=p.quota;
+  document.getElementById('edSaldo').textContent=`Saldo de vacaciones al 31-dic-2026: ${String(p.total).replace('.',',')} días.`;
+  const n=p.days.size,cls=n===p.quota?'okc':n>p.quota?'over':'under';
+  const r=[...runs(p.days)];const last=n?Math.max(...p.days):null;
+  const msg=n===p.quota?'Días completos.':n>p.quota?`Sobran ${n-p.quota} día(s).`:`Faltan ${p.quota-n} día(s).`;
+  const ret=last!=null?(last<N-1?`Vuelve el <b>${fmtW(last+1)}</b>.`:'Termina al final del período mostrado.'):'';
+  const sb=document.getElementById('edSum');sb.className='sumbox '+cls;
+  sb.innerHTML=`<b>${n} de ${p.quota} días hábiles</b>. ${msg}${r.length?`<br>${r.map(rng).join(' y ')}. ${ret}`:''}`;
+}
+function renderBlocks(){
+  const box=document.getElementById('edBlocks');
+  box.innerHTML=eb.length?'':'<p class="hint">Sin fechas todavía. Agrega un período o pinta en la matriz.</p>';
+  eb.forEach((b,i)=>{
+    const s=span(b),ok=!!s;const n=ok?s[1]-s[0]+1:0;
+    const d=el('div','blk'+(ok?'':' bad'));
+    d.innerHTML=`<label>Desde<input type="date" data-i="${i}" data-k="s" value="${b.s}" min="${ISO[0]}" max="${ISO[N-1]}"></label><label>Hasta<input type="date" data-i="${i}" data-k="e" value="${b.e}" min="${ISO[0]}" max="${ISO[N-1]}"></label><button class="x" data-rm="${i}" type="button" aria-label="Quitar período">✕</button><div class="meta">${ok?`${n} día${n===1?'':'s'} hábil${n===1?'':'es'} · ${fmtW(s[0])} al ${fmtW(s[1])}`:`Revisa las fechas: "hasta" debe ser igual o posterior a "desde", entre el ${fmt(0)} y el ${fmt(N-1)}.`}</div>`;
+    box.append(d);
+  });
+}
+function openEd(i){edI=i;eb=runsToEb(P[i]);ed.hidden=false;document.body.classList.add('ed-open');renderBlocks();update()}
+function closeEd(){edI=null;ed.hidden=true;document.body.classList.remove('ed-open');update()}
+document.getElementById('edClose').addEventListener('click',closeEd);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&edI!==null)closeEd()});
+document.getElementById('edGroup').addEventListener('change',e=>{P[edI].group=e.target.value;update()});
+const setQuota=v=>{v=Math.max(0,Math.min(60,Math.round(+v||0)));P[edI].quota=v;update()};
+document.getElementById('edQuota').addEventListener('change',e=>setQuota(e.target.value));
+document.getElementById('qm').addEventListener('click',()=>{document.getElementById('edQuota').blur();setQuota(P[edI].quota-1)});
+document.getElementById('qp').addEventListener('click',()=>{document.getElementById('edQuota').blur();setQuota(P[edI].quota+1)});
+document.getElementById('edBlocks').addEventListener('change',e=>{
+  const inp=e.target.closest('input[type=date]');if(!inp)return;
+  const b=eb[+inp.dataset.i];b[inp.dataset.k]=inp.value;
+  const s=span(b);if(s){b.s=ISO[s[0]];b.e=ISO[s[1]]}
+  renderBlocks();applyEb()});
+document.getElementById('edBlocks').addEventListener('click',e=>{
+  const x=e.target.closest('[data-rm]');if(!x)return;eb.splice(+x.dataset.rm,1);renderBlocks();applyEb()});
+document.getElementById('edAdd').addEventListener('click',()=>{
+  const p=P[edI];const used=p.days.size;const rem=Math.max(1,p.quota-used);
+  let start=p.days.size?Math.max(...p.days)+1:FEB0;if(start>N-1)start=Math.max(0,N-rem);
+  const end=Math.min(N-1,start+rem-1);eb.push({s:ISO[start],e:ISO[end]});renderBlocks();applyEb()});
+document.getElementById('edClear').addEventListener('click',()=>{eb=[];renderBlocks();applyEb()});
+document.getElementById('edFit').addEventListener('click',()=>{
+  const p=P[edI];const a=[...p.days].sort((x,y)=>x-y);
+  while(a.length>p.quota)a.pop();
+  let k=a.length?a[a.length-1]+1:FEB0;while(a.length<p.quota&&k<N){a.push(k);k++}
+  fromEd=false;p.days=new Set(a);update()});
+tbl.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-ed]');if(b){openEd(+b.dataset.ed);return}
+  const nm=e.target.closest('td.name');if(nm){openEd(+nm.parentElement.dataset.p)}});
+build();update();
+</script>
+</body>
+</html>
